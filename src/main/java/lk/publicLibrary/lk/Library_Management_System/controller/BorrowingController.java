@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/borrowings")
 public class BorrowingController {
@@ -24,5 +26,32 @@ public class BorrowingController {
                 borrowingService.saveBorrowing(borrowingDto);
 
         return new ResponseEntity<>(savedBorrowing, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{borrowingId}/return")
+    public ResponseEntity<BorrowingDto> returnBook(
+            @PathVariable Integer borrowingId) {
+
+        BorrowingDto returnedBorrowing =
+                borrowingService.returnBook(borrowingId);
+
+        return ResponseEntity.ok(returnedBorrowing);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<BorrowingDto>> getAllBorrowings() {
+        List<BorrowingDto> borrowings = borrowingService.getAllBorrowings();
+
+        return ResponseEntity.ok(borrowings);
+    }
+
+    @GetMapping("/{borrowingId}")
+    public ResponseEntity<BorrowingDto> getBorrowingById(
+            @PathVariable Integer borrowingId) {
+
+        BorrowingDto borrowing =
+                borrowingService.getBorrowingById(borrowingId);
+
+        return ResponseEntity.ok(borrowing);
     }
 }
