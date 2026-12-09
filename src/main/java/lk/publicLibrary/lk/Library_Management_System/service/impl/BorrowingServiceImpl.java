@@ -15,9 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
-
-import static org.hibernate.engine.transaction.internal.jta.JtaStatusHelper.isActive;
 
 @Service
 public class BorrowingServiceImpl implements BorrowingService {
@@ -64,7 +63,7 @@ public class BorrowingServiceImpl implements BorrowingService {
         if (book.getAvailableCopies() <= 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Insufficient quantity. Cannot borrow this book."
+                    "No copies are currently available to borrow."
             );
         }
         // step 4 create borrowing object and pass values
@@ -102,8 +101,36 @@ public class BorrowingServiceImpl implements BorrowingService {
     }
 
     @Override
+    @Transactional
     public BorrowingDto returnBook(Integer borrowingId) {
-        return null;
+        Borrowing borrowing = borrowingRepo.findById(borrowingId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Borrowing not found with ID: " + borrowingId
+                        ));
+
+        if (borrowing.getReturnDate() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "This book has already been returned."
+            );
+        }
+
+        borrowing.setReturnDate(LocalDate.now());
+
+        Book book = borrowing.getBook();
+        book.setAvailableCopies(book.getAvailableCopies() + 1);
+        bookRepo.save(book);
+
+        Borrowing savedBorrowing = borrowingRepo.save(borrowing);
+        return new BorrowingDto(
+                savedBorrowing.getId(),
+                savedBorrowing.getMember().getId(),
+                savedBorrowing.getBook().getId(),
+                savedBorrowing.getBorrowDate(),
+                savedBorrowing.getDueDate(),
+                savedBorrowing.getReturnDate()
+        );
     }
 
     @Override
