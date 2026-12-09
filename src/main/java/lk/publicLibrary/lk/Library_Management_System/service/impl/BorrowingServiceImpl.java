@@ -165,8 +165,27 @@ public class BorrowingServiceImpl implements BorrowingService {
     }
 
 
+
     @Override
     public BorrowingDto getBorrowingById(Integer id) {
-        return null;
+
+        // Step 1: Retrieve the Borrowing entity using its ID
+        Borrowing borrowing = borrowingRepo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Borrowing not found with ID: " + id
+                        ));
+
+        // Step 2: Convert Borrowing entity into DTO
+        return new BorrowingDto(
+                borrowing.getId(),
+                borrowing.getMember().getId(),
+                borrowing.getBook().getId(),
+                borrowing.getBorrowDate(),
+                borrowing.getDueDate(),
+                borrowing.getReturnDate()
+        );
     }
+
+
 }
