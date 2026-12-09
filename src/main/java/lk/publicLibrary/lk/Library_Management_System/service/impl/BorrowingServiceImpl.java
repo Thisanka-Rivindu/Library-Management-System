@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -133,10 +134,36 @@ public class BorrowingServiceImpl implements BorrowingService {
         );
     }
 
+
     @Override
     public List<BorrowingDto> getAllBorrowings() {
-        return List.of();
+
+        // Step 1: Retrieve all Borrowing entities from the database
+        List<Borrowing> borrowings = borrowingRepo.findAll();
+
+        // Step 2: Create an empty list to store BorrowingDto objects
+        List<BorrowingDto> borrowingDtos = new ArrayList<>();
+
+        // Step 3: Convert each Borrowing entity into a DTO
+        for (Borrowing borrowing : borrowings) {
+
+            BorrowingDto borrowingDto = new BorrowingDto(
+                    borrowing.getId(),
+                    borrowing.getMember().getId(),
+                    borrowing.getBook().getId(),
+                    borrowing.getBorrowDate(),
+                    borrowing.getDueDate(),
+                    borrowing.getReturnDate()
+            );
+
+            // Step 4: Add the DTO to our list
+            borrowingDtos.add(borrowingDto);
+        }
+
+        // Step 5: Return the complete DTO list
+        return borrowingDtos;
     }
+
 
     @Override
     public BorrowingDto getBorrowingById(Integer id) {
