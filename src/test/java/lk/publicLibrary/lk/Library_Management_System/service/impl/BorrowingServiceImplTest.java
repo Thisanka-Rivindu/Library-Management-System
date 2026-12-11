@@ -18,6 +18,9 @@ import lk.publicLibrary.lk.Library_Management_System.entity.Member;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -380,6 +383,101 @@ class BorrowingServiceImplTest {
         verify(bookRepo, never()).save(any(Book.class));
 
         verify(borrowingRepo, never()).save(any(Borrowing.class));
+    }
+
+
+
+    @Test
+    void getAllBorrowings_shouldReturnAllBorrowingsSuccessfully() {
+
+        // STEP 1: Arrange - Create first Member
+        Member member1 = new Member();
+        member1.setId(10);
+
+        // STEP 2: Arrange - Create first Book
+        Book book1 = new Book();
+        book1.setId(5);
+
+        // STEP 3: Arrange - Create first Borrowing
+        Borrowing borrowing1 = new Borrowing();
+        borrowing1.setId(101);
+        borrowing1.setMember(member1);
+        borrowing1.setBook(book1);
+        borrowing1.setBorrowDate(LocalDate.of(2026, 12, 10));
+        borrowing1.setDueDate(LocalDate.of(2026, 12, 24));
+        borrowing1.setReturnDate(null);
+
+
+        // STEP 4: Arrange - Create second Member
+        Member member2 = new Member();
+        member2.setId(11);
+
+        // STEP 5: Arrange - Create second Book
+        Book book2 = new Book();
+        book2.setId(6);
+
+        // STEP 6: Arrange - Create second Borrowing
+        Borrowing borrowing2 = new Borrowing();
+        borrowing2.setId(102);
+        borrowing2.setMember(member2);
+        borrowing2.setBook(book2);
+        borrowing2.setBorrowDate(LocalDate.of(2026, 12, 11));
+        borrowing2.setDueDate(LocalDate.of(2026, 12, 25));
+        borrowing2.setReturnDate(LocalDate.of(2026, 12, 12));
+
+
+        // STEP 7: Arrange - Create a list of Borrowing entities
+        List<Borrowing> borrowings = Arrays.asList(borrowing1, borrowing2);
+
+        // STEP 8: Configure Mockito
+        when(borrowingRepo.findAll()).thenReturn(borrowings);
+
+
+        // STEP 9: Act - Call the actual service method
+        List<BorrowingDto> result = borrowingService.getAllBorrowings();
+
+
+        // STEP 10: Assert - Check the returned list
+        assertNotNull(result);
+        assertEquals(2, result.size());
+
+        // STEP 11: Assert - Check first DTO
+        assertEquals(101, result.get(0).getId());
+        assertEquals(10, result.get(0).getMemberId());
+        assertEquals(5, result.get(0).getBookId());
+        assertEquals(LocalDate.of(2026, 12, 10), result.get(0).getBorrowDate());
+        assertEquals(LocalDate.of(2026, 12, 24), result.get(0).getDueDate());
+        assertNull(result.get(0).getReturnDate());
+
+        // STEP 12: Assert - Check second DTO
+        assertEquals(102, result.get(1).getId());
+        assertEquals(11, result.get(1).getMemberId());
+        assertEquals(6, result.get(1).getBookId());
+        assertEquals(LocalDate.of(2026, 12, 11), result.get(1).getBorrowDate());
+        assertEquals(LocalDate.of(2026, 12, 25), result.get(1).getDueDate());
+        assertEquals(LocalDate.of(2026, 12, 12), result.get(1).getReturnDate());
+
+        // STEP 13: Verify repository interaction
+        verify(borrowingRepo).findAll();
+    }
+
+
+    @Test
+    void getAllBorrowings_shouldReturnEmptyList_whenNoBorrowingsExist() {
+
+        // STEP 1: Arrange - Configure mock repository
+        when(borrowingRepo.findAll())
+                .thenReturn(Collections.emptyList());
+
+        // STEP 2: Act - Call the service method
+        List<BorrowingDto> result = borrowingService.getAllBorrowings();
+
+        // STEP 3: Assert - Check the result
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        // STEP 4: Verify repository interaction
+        verify(borrowingRepo).findAll();
     }
 
 
