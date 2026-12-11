@@ -481,4 +481,66 @@ class BorrowingServiceImplTest {
     }
 
 
+    @Test
+    void getBorrowingById_shouldReturnBorrowing_whenBorrowingExists() {
+
+        // STEP 1: Arrange - Create a Member
+        Member member = new Member();
+        member.setId(10);
+
+        // STEP 2: Arrange - Create a Book
+        Book book = new Book();
+        book.setId(5);
+
+        // STEP 3: Arrange - Create a Borrowing
+        Borrowing borrowing = new Borrowing();
+        borrowing.setId(101);
+        borrowing.setMember(member);
+        borrowing.setBook(book);
+        borrowing.setBorrowDate(LocalDate.of(2026, 12, 10));
+        borrowing.setDueDate(LocalDate.of(2026, 12, 24));
+        borrowing.setReturnDate(null);
+
+        // STEP 4: Configure Mockito
+        when(borrowingRepo.findById(101))
+                .thenReturn(Optional.of(borrowing));
+
+        // STEP 5: Act - Call the service method
+        BorrowingDto result = borrowingService.getBorrowingById(101);
+
+        // STEP 6: Assert - Check the returned DTO
+        assertNotNull(result);
+        assertEquals(101, result.getId());
+        assertEquals(10, result.getMemberId());
+        assertEquals(5, result.getBookId());
+        assertEquals(LocalDate.of(2026, 12, 10), result.getBorrowDate());
+        assertEquals(LocalDate.of(2026, 12, 24), result.getDueDate());
+        assertNull(result.getReturnDate());
+
+        // STEP 7: Verify repository interaction
+        verify(borrowingRepo).findById(101);
+    }
+
+
+    @Test
+    void getBorrowingById_shouldThrowException_whenBorrowingDoesNotExist() {
+
+        // STEP 1: Arrange - Define an invalid borrowing ID
+        Integer borrowingId = 999;
+
+        // STEP 2: Configure Mockito
+        when(borrowingRepo.findById(borrowingId))
+                .thenReturn(Optional.empty());
+
+        // STEP 3: Act and Assert - Expect an exception
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> borrowingService.getBorrowingById(borrowingId)
+        );
+
+        // STEP 4: Verify repository interaction
+        verify(borrowingRepo).findById(borrowingId);
+    }
+
+
 }
