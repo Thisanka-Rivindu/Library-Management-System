@@ -256,4 +256,54 @@ class BorrowingServiceImplTest {
         verify(bookRepo, never()).save(any(Book.class));
     }
 
+
+
+    @Test
+    void returnBook_shouldReturnBookSuccessfully_whenBorrowingExists() {
+
+        // STEP 1: Arrange - Create a Member object
+        Member member = new Member();
+        member.setId(10);
+        member.setActive(true);
+
+        // STEP 2: Arrange - Create a Book object
+        Book book = new Book();
+        book.setId(5);
+        book.setAvailableCopies(3);
+
+        // STEP 3: Arrange - Create a Borrowing object
+        Borrowing borrowing = new Borrowing();
+        borrowing.setId(101);
+        borrowing.setMember(member);
+        borrowing.setBook(book);
+        borrowing.setBorrowDate(LocalDate.of(2026, 12, 10));
+        borrowing.setDueDate(LocalDate.of(2026, 12, 24));
+        borrowing.setReturnDate(null);
+
+        // STEP 4: Arrange - Configure the mock repository
+        when(borrowingRepo.findById(101))
+                .thenReturn(Optional.of(borrowing));
+
+        when(borrowingRepo.save(any(Borrowing.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // STEP 5: Act - Execute the method we want to test
+        BorrowingDto result = borrowingService.returnBook(101);
+
+        // STEP 6: Assert - Check the returned DTO
+        assertNotNull(result);
+        assertEquals(101, result.getId());
+        assertEquals(10, result.getMemberId());
+        assertEquals(5, result.getBookId());
+        assertEquals(LocalDate.now(), result.getReturnDate());
+
+        // STEP 7: Assert - Check the book's available copies
+        assertEquals(4, book.getAvailableCopies());
+
+        // STEP 8: Verify - Check repository interactions
+        verify(borrowingRepo).findById(101);
+        verify(bookRepo).save(book);
+        verify(borrowingRepo).save(borrowing);
+    }
+
 }
