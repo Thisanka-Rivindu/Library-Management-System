@@ -306,4 +306,32 @@ class BorrowingServiceImplTest {
         verify(borrowingRepo).save(borrowing);
     }
 
+
+    @Test
+    void returnBook_shouldThrowException_whenBorrowingDoesNotExist() {
+
+        // STEP 1: Arrange
+        Integer borrowingId = 999;
+
+        // STEP 2: Configure mock repository
+        when(borrowingRepo.findById(borrowingId))
+                .thenReturn(Optional.empty());
+
+        // STEP 3: Act & Assert
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> borrowingService.returnBook(borrowingId)
+        );
+
+        // STEP 4: Verify repository interactions
+        verify(borrowingRepo).findById(borrowingId);
+
+        // STEP 5: Verify that no records are saved
+        verifyNoInteractions(bookRepo);
+
+        verify(borrowingRepo, never())
+                .save(any(Borrowing.class));
+    }
+
+
 }
