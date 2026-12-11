@@ -334,4 +334,53 @@ class BorrowingServiceImplTest {
     }
 
 
+    @Test
+    void returnBook_shouldThrowException_whenBookAlreadyReturned() {
+
+        // STEP 1: Arrange - Create a Member
+        Member member = new Member();
+        member.setId(10);
+        member.setActive(true);
+
+        // STEP 2: Arrange - Create a Book
+        Book book = new Book();
+        book.setId(5);
+        book.setAvailableCopies(4);
+
+        // STEP 3: Arrange - Create a Borrowing
+        Borrowing borrowing = new Borrowing();
+        borrowing.setId(101);
+        borrowing.setMember(member);
+        borrowing.setBook(book);
+        borrowing.setBorrowDate(LocalDate.of(2026, 12, 10));
+        borrowing.setDueDate(LocalDate.of(2026, 12, 24));
+
+        // The book has already been returned
+        borrowing.setReturnDate(LocalDate.of(2026, 12, 11));
+
+        // STEP 4: Configure mock repository
+        when(borrowingRepo.findById(101))
+                .thenReturn(Optional.of(borrowing));
+
+        // STEP 5: Act & Assert
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> borrowingService.returnBook(101)
+        );
+
+        // STEP 6: Verify HTTP status
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+
+        // STEP 7: Verify available copies haven't changed
+        assertEquals(4, book.getAvailableCopies());
+
+        // STEP 8: Verify repository interactions
+        verify(borrowingRepo).findById(101);
+
+        verify(bookRepo, never()).save(any(Book.class));
+
+        verify(borrowingRepo, never()).save(any(Borrowing.class));
+    }
+
+
 }
