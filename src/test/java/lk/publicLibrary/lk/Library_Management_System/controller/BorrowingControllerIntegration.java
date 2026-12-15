@@ -14,26 +14,15 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import static org.hamcrest.Matchers.nullValue;
-
 import java.time.LocalDate;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import lk.publicLibrary.lk.Library_Management_System.entity.Book;
-import lk.publicLibrary.lk.Library_Management_System.entity.Member;
 import lk.publicLibrary.lk.Library_Management_System.entity.Borrowing;
-
-import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -209,5 +198,117 @@ public class BorrowingControllerIntegration {
 
         assertEquals(5, updatedBook.getAvailableCopies());
     }
+
+    @Test
+    void getAllBorrowingsSuccessfully() throws Exception {
+
+        // STEP 1: ARRANGE
+
+        // Create first member
+        Member member1 = new Member(
+                null,
+                "John Silva",
+                "john@gmail.com",
+                "0771234567",
+                "Colombo",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        Member savedMember1 = memberRepo.save(member1);
+
+
+        // Create second member
+        Member member2 = new Member(
+                null,
+                "David Perera",
+                "david@gmail.com",
+                "0711234567",
+                "Kalutara",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        Member savedMember2 = memberRepo.save(member2);
+
+
+        // Create first book
+        Book book1 = new Book(
+                null,
+                "Spring Boot Fundamentals",
+                "ISBN123456",
+                "John Smith",
+                5,
+                5,
+                "Spring Boot learning guide",
+                "ABC Publishers",
+                2025
+        );
+
+        Book savedBook1 = bookRepo.save(book1);
+
+
+        // Create second book
+        Book book2 = new Book(
+                null,
+                "Java Programming",
+                "ISBN789012",
+                "James Gosling",
+                10,
+                10,
+                "Java programming guide",
+                "XYZ Publishers",
+                2024
+        );
+
+        Book savedBook2 = bookRepo.save(book2);
+
+
+        // Create first borrowing record
+        Borrowing borrowing1 = new Borrowing(
+                null,
+                savedMember1,
+                savedBook1,
+                LocalDate.of(2026, 12, 15),
+                LocalDate.of(2026, 12, 29),
+                null
+        );
+
+        borrowingRepo.save(borrowing1);
+
+
+        // Create second borrowing record
+        Borrowing borrowing2 = new Borrowing(
+                null,
+                savedMember2,
+                savedBook2,
+                LocalDate.of(2026, 12, 15),
+                LocalDate.of(2026, 12, 29),
+                null
+        );
+
+        borrowingRepo.save(borrowing2);
+
+
+        // STEP 2: ACT
+
+        mockMvc.perform(get("/api/v1/borrowings"))
+
+
+                // STEP 3: ASSERT HTTP RESPONSE
+
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].memberId").value(savedMember1.getId()))
+                .andExpect(jsonPath("$[0].bookId").value(savedBook1.getId()))
+                .andExpect(jsonPath("$[1].memberId").value(savedMember2.getId()))
+                .andExpect(jsonPath("$[1].bookId").value(savedBook2.getId()));
+
+
+        // STEP 4: VERIFY DATABASE
+
+        assertEquals(2, borrowingRepo.count());
+    }
+
 
 }
