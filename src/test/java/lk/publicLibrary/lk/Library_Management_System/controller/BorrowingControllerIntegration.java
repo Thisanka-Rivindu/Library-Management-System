@@ -310,5 +310,82 @@ public class BorrowingControllerIntegration {
         assertEquals(2, borrowingRepo.count());
     }
 
+    @Test
+    void getBorrowingByIdSuccessfully() throws Exception {
+
+        // STEP 1: ARRANGE
+
+        // Create and save a member
+        Member member = new Member(
+                null,
+                "John Silva",
+                "john@gmail.com",
+                "0771234567",
+                "Colombo",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        Member savedMember = memberRepo.save(member);
+
+
+        // Create and save a book
+        Book book = new Book(
+                null,
+                "Spring Boot Fundamentals",
+                "ISBN123456",
+                "John Smith",
+                5,
+                4,
+                "Spring Boot learning guide",
+                "ABC Publishers",
+                2025
+        );
+
+        Book savedBook = bookRepo.save(book);
+
+
+        // Create and save a borrowing record
+        Borrowing borrowing = new Borrowing(
+                null,
+                savedMember,
+                savedBook,
+                LocalDate.of(2026, 12, 15),
+                LocalDate.of(2026, 12, 29),
+                null
+        );
+
+        Borrowing savedBorrowing = borrowingRepo.save(borrowing);
+
+
+        // STEP 2: ACT
+
+        mockMvc.perform(get("/api/v1/borrowings/{borrowingId}",
+                        savedBorrowing.getId()))
+
+
+                // STEP 3: ASSERT HTTP RESPONSE
+
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(savedBorrowing.getId()))
+                .andExpect(jsonPath("$.memberId").value(savedMember.getId()))
+                .andExpect(jsonPath("$.bookId").value(savedBook.getId()))
+                .andExpect(jsonPath("$.borrowDate").value("2026-12-15"))
+                .andExpect(jsonPath("$.dueDate").value("2026-12-29"))
+                .andExpect(jsonPath("$.returnDate").value(nullValue()));
+
+
+        // STEP 4: VERIFY DATABASE
+
+        Borrowing existingBorrowing = borrowingRepo.findById(savedBorrowing.getId())
+                .orElseThrow();
+
+        assertEquals(savedBorrowing.getId(), existingBorrowing.getId());
+
+        assertEquals(savedMember.getId(), existingBorrowing.getMember().getId());
+
+        assertEquals(savedBook.getId(), existingBorrowing.getBook().getId());
+    }
+
 
 }
