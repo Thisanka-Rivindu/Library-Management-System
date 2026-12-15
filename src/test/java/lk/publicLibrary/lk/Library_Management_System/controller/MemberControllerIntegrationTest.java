@@ -19,6 +19,8 @@ import lk.publicLibrary.lk.Library_Management_System.entity.Member;
 import java.time.LocalDate;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 
 
 @SpringBootTest
@@ -86,6 +88,63 @@ public class MemberControllerIntegrationTest {
                 .andExpect(jsonPath("$.phoneNumber").value("0771234567"));
 
         assertFalse(memberRepo.findById(savedMember.getId()).isPresent());
+
+    }
+
+    @Test
+    void getAllMembersSuccessfully() throws Exception {
+
+
+        // ARRANGE: Create two members
+
+        Member member1 = new Member(
+                null,
+                "John Silva",
+                "john@gmail.com",
+                "0771234567",
+                "Colombo",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        Member member2 = new Member(
+                null,
+                "David Perera",
+                "david@gmail.com",
+                "0711234567",
+                "Kalutara",
+                true,
+                LocalDate.of(2026, 12, 15)
+        );
+
+        // Save members into the database
+
+        memberRepo.save(member1);
+        memberRepo.save(member2);
+
+        mockMvc.perform(get("/api/v1/member"))
+
+                // ASSERT: Verify HTTP response
+
+                .andExpect(status().isOk())
+
+                // Verify the number of returned members
+
+                .andExpect(jsonPath("$.length()").value(2))
+
+                // Verify member names regardless of response order
+
+                .andExpect(jsonPath("$[*].name",
+                        containsInAnyOrder("John Silva", "David Perera")))
+
+                // Verify member emails regardless of response order
+
+                .andExpect(jsonPath("$[*].email",
+                        containsInAnyOrder("john@gmail.com", "david@gmail.com")));
+
+
+
+
 
     }
 }
