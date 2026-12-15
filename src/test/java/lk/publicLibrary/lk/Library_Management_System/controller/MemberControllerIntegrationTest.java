@@ -15,6 +15,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import lk.publicLibrary.lk.Library_Management_System.entity.Member;
+import java.time.LocalDate;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 
 @SpringBootTest
@@ -56,6 +60,32 @@ public class MemberControllerIntegrationTest {
 
         assertTrue(memberRepo.findAll().stream()
                 .anyMatch(member -> member.getEmail().equals("john@gmail.com")));
+
+    }
+
+
+    @Test
+    void deleteMemberSuccessfully() throws Exception {
+        Member member = new Member(
+                null,
+                "John Silva",
+                "john@gmail.com",
+                "0771234567",
+                "Colombo",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        Member savedMember = memberRepo.save(member);
+
+        mockMvc.perform(delete("/api/v1/member/" + savedMember.getId()))
+                .andExpect(status().isOk())
+         .andExpect(jsonPath("$.id").value(savedMember.getId()))
+                .andExpect(jsonPath("$.name").value("John Silva"))
+                .andExpect(jsonPath("$.email").value("john@gmail.com"))
+                .andExpect(jsonPath("$.phoneNumber").value("0771234567"));
+
+        assertFalse(memberRepo.findById(savedMember.getId()).isPresent());
 
     }
 }
