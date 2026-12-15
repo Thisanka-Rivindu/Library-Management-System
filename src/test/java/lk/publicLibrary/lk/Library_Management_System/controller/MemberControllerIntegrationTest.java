@@ -21,6 +21,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import java.time.LocalDate;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @SpringBootTest
@@ -142,9 +147,45 @@ public class MemberControllerIntegrationTest {
                 .andExpect(jsonPath("$[*].email",
                         containsInAnyOrder("john@gmail.com", "david@gmail.com")));
 
-
-
-
-
     }
+
+
+    @Test
+    void getMemberByIdSuccessfully() throws Exception {
+
+        // ARRANGE: Create a member
+
+        Member member = new Member(
+                null,
+                "John Silva",
+                "john@gmail.com",
+                "0771234567",
+                "Colombo",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        // Save member into the database
+
+        Member savedMember = memberRepo.save(member);
+
+        // ACT: Send GET request using the saved member ID
+
+        mockMvc.perform(get("/api/v1/member/" + savedMember.getId()))
+
+                // ASSERT: Verify HTTP response
+
+                .andExpect(status().isOk())
+
+                // Verify returned member details
+
+                .andExpect(jsonPath("$.id").value(savedMember.getId()))
+                .andExpect(jsonPath("$.name").value("John Silva"))
+                .andExpect(jsonPath("$.email").value("john@gmail.com"))
+                .andExpect(jsonPath("$.phoneNumber").value("0771234567"))
+                .andExpect(jsonPath("$.address").value("Colombo"))
+                .andExpect(jsonPath("$.active").value(true));
+    }
+
+
 }

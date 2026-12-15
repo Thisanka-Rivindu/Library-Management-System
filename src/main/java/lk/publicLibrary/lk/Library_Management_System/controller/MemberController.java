@@ -49,7 +49,7 @@ public class MemberController {
         return new ResponseEntity<>(allMembers,HttpStatus.OK);
     }
 
-    @GetMapping("/getMemberById/{id}")
+    @GetMapping("/{id}")
 
     public ResponseEntity<MemberDto>getMemberById(@PathVariable Integer id)
     {
