@@ -21,8 +21,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import lk.publicLibrary.lk.Library_Management_System.entity.Member;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import java.time.LocalDate;
+
+
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -171,17 +175,17 @@ class BookControllerIntegrationTest {
         // Prepare updated book information as JSON
 
         String updatedBookJson = """
-            {
-                "title": "Clean Code Updated",
-                "isbn": "9780132350884",
-                "author": "Robert C. Martin",
-                "quantity": 7,
-                "availableCopies": 7,
-                "description": "Updated description",
-                "publisher": "Prentice Hall",
-                "publishedYear": 2008
-            }
-            """;
+                {
+                    "title": "Clean Code Updated",
+                    "isbn": "9780132350884",
+                    "author": "Robert C. Martin",
+                    "quantity": 7,
+                    "availableCopies": 7,
+                    "description": "Updated description",
+                    "publisher": "Prentice Hall",
+                    "publishedYear": 2008
+                }
+                """;
 
         // ACT: Send PUT request to update the existing book
 
@@ -247,7 +251,5 @@ class BookControllerIntegrationTest {
 
         assertFalse(bookRepo.findById(savedBook.getId()).isPresent());
     }
-
-
 
 }

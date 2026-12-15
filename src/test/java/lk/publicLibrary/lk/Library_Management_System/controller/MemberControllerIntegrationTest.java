@@ -21,6 +21,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import lk.publicLibrary.lk.Library_Management_System.entity.Member;
+
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -185,6 +195,67 @@ public class MemberControllerIntegrationTest {
                 .andExpect(jsonPath("$.phoneNumber").value("0771234567"))
                 .andExpect(jsonPath("$.address").value("Colombo"))
                 .andExpect(jsonPath("$.active").value(true));
+    }
+
+    @Test
+    void updateMemberSuccessfully() throws Exception {
+
+        // STEP 1: Arrange - Create and save an existing member
+
+        Member member = new Member(
+                null,
+                "John Silva",
+                "john@gmail.com",
+                "0771234567",
+                "Colombo",
+                true,
+                LocalDate.of(2026, 12, 14)
+        );
+
+        Member savedMember = memberRepo.save(member);
+
+
+        // STEP 2: Prepare updated member data
+
+        String updatedMemberJson = """
+            {
+                "name": "John Perera",
+                "email": "johnperera@gmail.com",
+                "phoneNumber": "0719876543",
+                "address": "Kalutara",
+                "active": false,
+                "membershipDate": "2026-12-15"
+            }
+            """;
+
+
+        // STEP 3: Act - Send PUT request
+
+        mockMvc.perform(put("/api/v1/member/" + savedMember.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updatedMemberJson))
+
+                // STEP 4: Assert - Check HTTP response
+
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(savedMember.getId()))
+                .andExpect(jsonPath("$.name").value("John Perera"))
+                .andExpect(jsonPath("$.email").value("johnperera@gmail.com"))
+                .andExpect(jsonPath("$.phoneNumber").value("0719876543"))
+                .andExpect(jsonPath("$.address").value("Kalutara"))
+                .andExpect(jsonPath("$.active").value(false));
+
+
+        // STEP 5: Verify - Check database changes
+
+        Member updatedMember = memberRepo.findById(savedMember.getId())
+                .orElseThrow();
+
+        assertEquals("John Perera", updatedMember.getName());
+        assertEquals("johnperera@gmail.com", updatedMember.getEmail());
+        assertEquals("0719876543", updatedMember.getPhoneNumber());
+        assertEquals("Kalutara", updatedMember.getAddress());
+        assertFalse(updatedMember.isActive());
     }
 
 
